@@ -21,12 +21,10 @@ class DrawButtonsSystem final : public ARenderSystem
   public:
     explicit DrawButtonsSystem(ResourcesManager& resourcesManager) : ARenderSystem("DrawButtonsSystem"), _textures(resourcesManager.textures()), _fonts(resourcesManager.fonts()) {}
 
-    void execute(sf::RenderWindow& window) override
+    void execute(ecs::Registry& registry, sf::RenderWindow& window) override
     {
         sf::RectangleShape rectangle;
-        sf::Sprite sprite;
-        sf::Text label;
-        _registry.view<Button, Transform>().each(
+        registry.view<Button, Transform>().each(
             [&](const ecs::Entity& entity, Button& button, const Transform& transform)
             {
                 auto& [shape, _, text] = button;
@@ -39,7 +37,7 @@ class DrawButtonsSystem final : public ARenderSystem
                     auto [width, height, fillColor, outlineColor, outlineThickness] = std::get<shape::Rectangle>(button.shape);
 
                     rectangle.setSize({width, height});
-                    rectangle.setPosition(x, y);
+                    rectangle.setPosition(sf::Vector2f(x, y));
                     rectangle.setFillColor(sf::Color(fillColor.r, fillColor.g, fillColor.b, fillColor.a));
                     rectangle.setOutlineColor(sf::Color(outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a));
                     rectangle.setOutlineThickness(outlineThickness);
@@ -67,13 +65,12 @@ class DrawButtonsSystem final : public ARenderSystem
                         sp.textureRect = IntRect(0, 0, tex.getSize().x, tex.getSize().y);
                     }
 
-                    sprite.setTexture(tex);
-                    sprite.setTextureRect(sf::IntRect(sp.textureRect->top, sp.textureRect->left, sp.textureRect->width, sp.textureRect->height));
-                    sprite.setScale(sp.scale.first, sp.scale.second);
-                    sprite.setPosition(x, y);
+                    sf::Sprite sprite(tex, sf::Rect<int>(sf::Vector2i(sp.textureRect->top, sp.textureRect->left), sf::Vector2i(sp.textureRect->width, sp.textureRect->height)));
+                    sprite.setScale(sf::Vector2f(sp.scale.first, sp.scale.second));
+                    sprite.setPosition(sf::Vector2f(x, y));
 
-                    shapeHeight = sprite.getGlobalBounds().height;
-                    shapeWidth = sprite.getGlobalBounds().width;
+                    shapeHeight = sprite.getGlobalBounds().size.y;
+                    shapeWidth = sprite.getGlobalBounds().size.x;
 
                     window.draw(sprite);
                 }
@@ -84,14 +81,12 @@ class DrawButtonsSystem final : public ARenderSystem
                 if (!_fonts.contains(text->font))
                 {
                     sf::Font font;
-                    if (!font.loadFromFile(text->font))
+                    if (!font.openFromFile(text->font))
                         std::cerr << "Failed to load font: " << text->font << std::endl;
                     _fonts[text->font] = font;
                 }
-                label.setFont(_fonts.at(text->font));
-                label.setString(text->message);
-                label.setCharacterSize(text->fontSize);
-                label.setPosition(x + shapeWidth / 2 - label.getGlobalBounds().width / 2, y + shapeHeight / 2 / 2 - label.getGlobalBounds().height / 2);
+                sf::Text label(_fonts.at(text->font), text->message, text->fontSize);
+                label.setPosition(sf::Vector2f(x + shapeWidth / 2 - label.getGlobalBounds().size.x / 2, y + shapeHeight / 2 / 2 - label.getGlobalBounds().size.y / 2));
                 label.setFillColor(sf::Color(text->color.r, text->color.g, text->color.b));
 
                 window.draw(label);

@@ -20,9 +20,9 @@ class MovementSystem final : public engine::AUpdateSystem
   public:
     explicit MovementSystem() : AUpdateSystem("MovementSystem") {}
 
-    void execute(const double& deltaTime) override
+    void execute(ecs::Registry& registry, const double& deltaTime) override
     {
-        _registry.view<Transform, Velocity>().each(
+        registry.view<Transform, Velocity>().each(
             [deltaTime](Transform& transform, const Velocity& velocity)
             {
                 transform.x += static_cast<float>((velocity.x * SCALE) * deltaTime);

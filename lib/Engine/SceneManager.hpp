@@ -9,8 +9,8 @@
 #define SCENE_MANAGER_HPP
 
 #include <Engine/AScene.hpp>
-#include <Engine/RestrictedSceneManager.hpp>
 #include <Engine/Modules/AGameModule.hpp>
+#include <Engine/RestrictedSceneManager.hpp>
 
 #include <chrono>
 #include <exception>
@@ -92,6 +92,7 @@ class SceneManager final : public RestrictedSceneManager
     {
         this->_current = nullptr;
         this->_loadingName = "";
+        this->_switchingScene = true;
     }
 
     /**
@@ -104,8 +105,8 @@ class SceneManager final : public RestrictedSceneManager
             return;
         if (this->_scenes.contains(name))
         {
-          this->_loadingName = name;
-          this->update();
+            this->_loadingName = name;
+            this->_switchingScene = true;
         }
     }
 
@@ -122,22 +123,22 @@ class SceneManager final : public RestrictedSceneManager
     /**
      * @brief Updates the state of the current scene.
      */
-    void update()
+    void update(ecs::Registry& registry)
     {
-        if (this->_loadingName.empty() || !this->_scenes.contains(this->_loadingName))
+        if (!this->_switchingScene)
             return;
 
         /// Exit the current scene if there was on e
         const auto next = this->_scenes[this->_loadingName];
         if (this->_current != nullptr)
-            this->_current->onExit(*next);
+            this->_current->onExit(registry, *next);
         /// Load the next scene
         const auto old = this->_current;
         this->_current = next;
-        old != nullptr ? this->_current->onEnter(*old) : this->_current->onEnter();
-        this->_loadingName = "";
+        old != nullptr ? this->_current->onEnter(registry, *old) : this->_current->onEnter(registry);
+        this->_switchingScene = false;
         for (const auto& module : this->_modules)
-          module->refresh(*this->_current);
+            module->refresh(*this->_current);
     }
 
     /**
@@ -175,6 +176,7 @@ class SceneManager final : public RestrictedSceneManager
     std::map<std::string, std::shared_ptr<AScene>> _scenes = {};
     std::shared_ptr<AScene> _current = nullptr;
     std::string _loadingName;
+    bool _switchingScene = false;
 };
 } // namespace engine
 

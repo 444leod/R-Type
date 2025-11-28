@@ -58,21 +58,22 @@ class Game final : public RestrictedGame
     {
         this->_running = true;
         this->_sceneManager.load(scene);
+        this->_sceneManager.update(_registry);
         auto before = std::chrono::high_resolution_clock::now();
         double deltaTime = .0;
 
         for (const auto& module : this->_modules)
         {
             module->start(this->_sceneManager.current());
-            // module->refresh(this->_sceneManager.current());
+            // module->refresh(this->_sceneManager.current());x
         }
-        this->_sceneManager.update();
 
         while (_running)
         {
+            this->_sceneManager.update(_registry);
             for (const auto& module : this->_modules)
-                module->update();
-            this->_sceneManager.current().update(deltaTime);
+                module->update(this->_registry);
+            this->_sceneManager.current().update(_registry, deltaTime);
             this->_registry.flush();
 
             // Compute deltaTime

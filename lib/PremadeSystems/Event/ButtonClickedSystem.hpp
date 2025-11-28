@@ -18,14 +18,15 @@ class ButtonClickedSystem final : public AEventSystem
   public:
     explicit ButtonClickedSystem() : AEventSystem("ButtonClickedSystem") {}
 
-    void execute(sf::Event& event) override
+    void execute(ecs::Registry& registry, sf::Event& event) override
     {
-        if (event.type != sf::Event::MouseButtonPressed)
+        if (!event.is<sf::Event::MouseButtonPressed>())
             return;
-        if (event.mouseButton.button != sf::Mouse::Left)
+        const auto& mouseEvent = event.getIf<sf::Event::MouseButtonPressed>();
+        if (mouseEvent->button != sf::Mouse::Button::Left)
             return;
 
-        _registry.view<Transform, Button>().each(
+        registry.view<Transform, Button>().each(
             [&](const Transform& transform, const Button& button)
             {
                 auto& [shape, onClick, text] = button;
@@ -35,10 +36,10 @@ class ButtonClickedSystem final : public AEventSystem
                 {
                     auto [width, height, fillColor, outlineColor, outlineThickness] = std::get<shape::Rectangle>(shape);
 
-                    if (event.mouseButton.x < x || event.mouseButton.x > x + width)
+                    if (mouseEvent->position.x < x || mouseEvent->position.x > x + width)
                         return;
 
-                    if (event.mouseButton.y < y || event.mouseButton.y > y + height)
+                    if (mouseEvent->position.y < y || mouseEvent->position.y > y + height)
                         return;
                 }
                 else
@@ -52,9 +53,9 @@ class ButtonClickedSystem final : public AEventSystem
                     texRect.width *= sp.scale.first;
                     texRect.height *= sp.scale.second;
 
-                    if (event.mouseButton.x < x || event.mouseButton.x > x + texRect.width)
+                    if (mouseEvent->position.x < x || mouseEvent->position.x > x + texRect.width)
                         return;
-                    if (event.mouseButton.y < y || event.mouseButton.y > y + texRect.height)
+                    if (mouseEvent->position.y < y || mouseEvent->position.y > y + texRect.height)
                         return;
                 }
 

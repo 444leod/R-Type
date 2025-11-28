@@ -21,7 +21,7 @@ class AEventSystem : public engine::ASystem
      *
      * @param event The event to handle
      */
-    virtual void execute(sf::Event& event) = 0;
+    virtual void execute(ecs::Registry& registry, sf::Event& event) = 0;
 };
 
 #endif // A_EVENT_SYSTEM_HPP

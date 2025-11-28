@@ -52,18 +52,22 @@ template <typename T> class SparseSet final : public ISparseSet
      */
     [[nodiscard]] bool contains(const ecs::Entity& entity) const noexcept override
     {
-        if (entity >= this->_sparse.size()) {
+        if (entity >= this->_sparse.size())
+        {
             return false;
         }
 
         const auto sparseIndex = this->_sparse[entity];
-        if (sparseIndex >= this->_dense.size()) {
+        if (sparseIndex >= this->_dense.size())
+        {
             return false;
         }
 
         const auto denseEntity = this->_dense[sparseIndex];
-        if (entity != denseEntity) {
-            if (entity == 6 || entity == 7) {
+        if (entity != denseEntity)
+        {
+            if (entity == 6 || entity == 7)
+            {
                 std::cout << "Entity " << entity << " mismatch in dense array:" << std::endl;
                 std::cout << "Sparse[" << entity << "] = " << sparseIndex << std::endl;
                 std::cout << "Dense[" << sparseIndex << "] = " << denseEntity << std::endl;
@@ -83,16 +87,19 @@ template <typename T> class SparseSet final : public ISparseSet
      */
     [[nodiscard]] T& at(const ecs::Entity& entity)
     {
-        if (entity >= this->_sparse.size()) {
+        if (entity >= this->_sparse.size())
+        {
             throw std::out_of_range("Entity " + std::to_string(entity) + " is out of range for set " + Family<T>::name());
         }
 
-        if (!this->contains(entity)) {
+        if (!this->contains(entity))
+        {
             throw std::out_of_range("Entity " + std::to_string(entity) + " is not in the set " + Family<T>::name());
         }
 
         const auto index = this->_sparse[entity];
-        if (index >= this->_components.size()) {
+        if (index >= this->_components.size())
+        {
             throw std::out_of_range("Invalid component index for entity " + std::to_string(entity) + " in set " + Family<T>::name());
         }
 
@@ -108,7 +115,8 @@ template <typename T> class SparseSet final : public ISparseSet
     {
         std::cout << "Setting component for entity " << entity << " in set " << Family<T>::name() << std::endl;
 
-        if (entity >= this->_sparse.size()) {
+        if (entity >= this->_sparse.size())
+        {
             const std::size_t newSize = this->_compute_resize(entity);
             std::cout << "Resizing sparse array from " << this->_sparse.size() << " to " << newSize << std::endl;
             this->_sparse.resize(newSize, this->_dense.size());
@@ -138,7 +146,8 @@ template <typename T> class SparseSet final : public ISparseSet
     void remove(const ecs::Entity& entity) override
     {
         std::cout << "Attempting to remove entity " << entity << " from set " << Family<T>::name() << std::endl;
-        if (!this->contains(entity)) {
+        if (!this->contains(entity))
+        {
             std::cout << "Entity " << entity << " not found in set" << std::endl;
             return;
         }
@@ -148,7 +157,8 @@ template <typename T> class SparseSet final : public ISparseSet
 
         std::cout << "Removing entity " << entity << " from index " << currentIndex << std::endl;
 
-        if (currentIndex != lastIndex) {
+        if (currentIndex != lastIndex)
+        {
             Entity lastEntity = this->_dense[lastIndex];
             std::cout << "Moving last entity " << lastEntity << " from index " << lastIndex << " to " << currentIndex << std::endl;
 
@@ -160,7 +170,8 @@ template <typename T> class SparseSet final : public ISparseSet
         this->_dense.pop_back();
         this->_components.pop_back();
 
-        if (entity < this->_sparse.size()) {
+        if (entity < this->_sparse.size())
+        {
             this->_sparse[entity] = this->_dense.size() + 1;
             std::cout << "Set invalid index " << this->_dense.size() + 1 << " for removed entity " << entity << std::endl;
         }
@@ -172,17 +183,13 @@ template <typename T> class SparseSet final : public ISparseSet
     void clear() noexcept override
     {
         std::cout << "Clearing SparseSet for " << Family<T>::name() << std::endl;
-        std::cout << "Before clear - sparse size: " << _sparse.size() 
-                  << ", dense size: " << _dense.size() 
-                  << ", components size: " << _components.size() << std::endl;
+        std::cout << "Before clear - sparse size: " << _sparse.size() << ", dense size: " << _dense.size() << ", components size: " << _components.size() << std::endl;
 
         _sparse = std::vector<std::size_t>();
         _dense = std::vector<Entity>();
         _components = std::vector<T>();
 
-        std::cout << "After clear - sparse size: " << _sparse.size() 
-                  << ", dense size: " << _dense.size() 
-                  << ", components size: " << _components.size() << std::endl;
+        std::cout << "After clear - sparse size: " << _sparse.size() << ", dense size: " << _dense.size() << ", components size: " << _components.size() << std::endl;
     }
 
     /**
@@ -234,7 +241,8 @@ template <typename T> class SparseSet final : public ISparseSet
 
             this->_sparse.resize(newSize, this->_dense.size() + 1);
 
-            for (size_t i = 0; i < oldSize; ++i) {
+            for (size_t i = 0; i < oldSize; ++i)
+            {
                 this->_sparse[i] = oldValues[i];
             }
         }

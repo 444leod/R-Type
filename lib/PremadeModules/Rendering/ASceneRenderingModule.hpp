@@ -30,10 +30,10 @@ class ASceneRenderingModule final : public engine::ASceneModule
     explicit ASceneRenderingModule(engine::AScene& scene) : ASceneModule(scene) {}
     ~ASceneRenderingModule() override = default;
 
-    void executeSystems(sf::RenderWindow& window) const noexcept
+    void executeSystems(ecs::Registry& registry, sf::RenderWindow& window) const noexcept
     {
         for (const auto& system : this->_systems)
-            system->execute(window);
+            system->execute(registry, window);
     }
 
     void trigger(sf::Event& event)

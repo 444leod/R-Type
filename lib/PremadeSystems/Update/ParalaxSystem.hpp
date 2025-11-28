@@ -18,9 +18,9 @@ class ParallaxSystem final : public engine::AUpdateSystem
   public:
     ParallaxSystem() : AUpdateSystem("ParallaxSystem") {}
 
-    void execute(const double& deltaTime) override
+    void execute(ecs::Registry& registry, const double& deltaTime) override
     {
-        _registry.view<Parallax, Transform>().each(
+        registry.view<Parallax, Transform>().each(
             [deltaTime](Parallax& parallax, Transform& transform)
             {
                 parallax.offset += static_cast<float>(deltaTime * parallax.offsetMultiplier);

@@ -8,9 +8,11 @@
 #ifndef RESTRICTED_SCENE_MANAGER_HPP
 #define RESTRICTED_SCENE_MANAGER_HPP
 
+#include <memory>
 #include <string>
 #include <vector>
-#include <memory>
+
+#include <ECS/Registry.hpp>
 
 namespace engine
 {
@@ -51,7 +53,7 @@ class RestrictedSceneManager
      */
     virtual AScene& current() = 0;
 
-protected:
+  protected:
     std::vector<std::shared_ptr<AGameModule>>& _modules;
 };
 

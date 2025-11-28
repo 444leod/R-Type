@@ -8,11 +8,10 @@
 #ifndef PLAYER_UPDATE_SYSTEM_HPP
 #define PLAYER_UPDATE_SYSTEM_HPP
 
-
 #include <Engine/Systems/AUpdateSystem.hpp>
 
-#include "PremadeComponents/Displayable/Sprite.hpp"
 #include "PremadeComponents/Displayable/Animation.hpp"
+#include "PremadeComponents/Displayable/Sprite.hpp"
 #include "PremadeComponents/Transform.hpp"
 #include "PremadeComponents/Velocity.hpp"
 
@@ -25,33 +24,30 @@
 
 class PlayerUpdateSystem final : public engine::AUpdateSystem
 {
-public:
-    explicit PlayerUpdateSystem(const ecs::Entity& player)
-        : AUpdateSystem("PlayerUpdateSystem"), player(player)
+  public:
+    explicit PlayerUpdateSystem(const ecs::Entity& player) : AUpdateSystem("PlayerUpdateSystem"), player(player) {}
+
+    void execute(ecs::Registry& registry, const double& deltaTime) override
     {
+        updateAnimation(registry);
+        attack(registry);
     }
 
-    void execute(const double& deltaTime) override
-    {
-        updateAnimation();
-        attack();
-    }
-
-private:
+  private:
     ecs::Entity player;
 
-    void attack()
+    void attack(ecs::Registry& registry)
     {
-        const auto velocity = _registry.get<Velocity>(player);
+        const auto velocity = registry.get<Velocity>(player);
         if (velocity.x != 0 || velocity.y != 0)
         {
-            _registry.removeComponent<Target>(player);
+            registry.removeComponent<Target>(player);
             return;
         }
 
-        const auto [x, y, z, rotation] = _registry.get<Transform>(player);
+        const auto [x, y, z, rotation] = registry.get<Transform>(player);
         std::optional<std::pair<ecs::Entity, double>> target = std::nullopt;
-        for (const auto& [monster, _, monsterPos] : _registry.view<Monster, Transform>().each())
+        for (const auto& [monster, _, monsterPos] : registry.view<Monster, Transform>().each())
         {
             if (!target.has_value())
             {
@@ -64,27 +60,20 @@ private:
         }
         if (target.has_value())
         {
-            _registry.addComponent(player, Target{target->first});
+            registry.addComponent(player, Target{target->first});
         }
     }
 
-    void updateAnimation()
+    void updateAnimation(ecs::Registry& registry)
     {
-        if (!_registry.has_any_of<Animation>(player)) {
-            auto& sp = _registry.get<Sprite>(player);
+        if (!registry.has_any_of<Animation>(player))
+        {
+            auto& sp = registry.get<Sprite>(player);
             sp.textureRect = IntRect{0, 0, 192, 192};
             sp.texture = "assets/orchera/Factions/Knights/Troops/Archer/Red/Archer_Red.png";
-            _registry.addComponent(player, Animation{
-               .elapsedTime = 0,
-               .frameSize = {192, 192},
-               .frameDuration = .20f,
-               .frameCount = 6,
-               .loop = true,
-               .currentFrame = 0,
-               .onEnd = [](ecs::Entity) {}
-            });
+            registry.addComponent(player, Animation{.elapsedTime = 0, .frameSize = {192, 192}, .frameDuration = .20f, .frameCount = 6, .loop = true, .currentFrame = 0, .onEnd = [](ecs::Entity) {}});
         }
     }
 };
 
-#endif //PLAYER_UPDATE_SYSTEM_HPP
+#endif // PLAYER_UPDATE_SYSTEM_HPP

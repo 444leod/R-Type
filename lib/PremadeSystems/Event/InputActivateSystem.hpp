@@ -15,12 +15,12 @@
 
 class InputActivateSystem final : public AEventSystem
 {
-public:
+  public:
     explicit InputActivateSystem() : AEventSystem("InputActivateSystem") {}
 
-    void execute(sf::Event& event) override
+    void execute(ecs::Registry& registry, sf::Event& event) override
     {
-        _registry.view<Input, Transform>().each(
+        registry.view<Input, Transform>().each(
             [&](Input& input, const Transform& transform)
             {
                 if (input.disabled)
@@ -28,12 +28,15 @@ public:
                     input.active = false;
                     return;
                 }
-                if (event.mouseButton.x < transform.x || event.mouseButton.x > transform.x + input.box.width || event.mouseButton.y < transform.y || event.mouseButton.y > transform.y + input.box.height)
+                if (!event.is<sf::Event::MouseButtonPressed>())
+                    return;
+                auto mouseEvent = event.getIf<sf::Event::MouseButtonPressed>();
+                if (mouseEvent->position.x < transform.x || mouseEvent->position.x > transform.x + input.box.width || mouseEvent->position.y < transform.y || mouseEvent->position.y > transform.y + input.box.height)
                     input.active = false;
                 else
                     input.active = true;
             });
     }
-}; 
+};
 
-#endif //INPUTEVENTSYSTEM_HPP
+#endif // INPUTEVENTSYSTEM_HPP

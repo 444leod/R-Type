@@ -32,9 +32,9 @@ class CollisionSystem final : public engine::AUpdateSystem
   public:
     explicit CollisionSystem() : AUpdateSystem("CollisionSystem") {}
 
-    void execute(const double&) override
+    void execute(ecs::Registry& registry, const double&) override
     {
-        auto view = _registry.view<Hitbox, Transform>();
+        auto view = registry.view<Hitbox, Transform>();
         std::vector<std::pair<ecs::Entity, ecs::Entity>> collisions;
 
         for (auto it1 = view.begin(); it1 != view.end(); ++it1)
@@ -54,12 +54,14 @@ class CollisionSystem final : public engine::AUpdateSystem
 
         for (const auto& [entity1, entity2] : collisions)
         {
-            if (_registry.has_any_of<Hitbox>(entity1)) {
-                auto& hitbox1 = _registry.get<Hitbox>(entity1);
+            if (registry.has_any_of<Hitbox>(entity1))
+            {
+                auto& hitbox1 = registry.get<Hitbox>(entity1);
                 hitbox1.onCollision(entity2);
             }
-            if (_registry.has_any_of<Hitbox>(entity2)) {
-                auto& hitbox2 = _registry.get<Hitbox>(entity2);
+            if (registry.has_any_of<Hitbox>(entity2))
+            {
+                auto& hitbox2 = registry.get<Hitbox>(entity2);
                 hitbox2.onCollision(entity1);
             }
         }

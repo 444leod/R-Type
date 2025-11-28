@@ -7,19 +7,18 @@
 
 #pragma once
 
-#include <SFML/Audio.hpp>
-#include "Engine/Modules/ASceneModule.hpp"
 #include "Engine/AScene.hpp"
+#include "Engine/Modules/ASceneModule.hpp"
+#include <SFML/Audio.hpp>
 
 #include <iostream>
 #include <map>
-#include <vector>
 #include <memory>
-
+#include <vector>
 
 class ASceneAudioModule final : public engine::ASceneModule
 {
-public:
+  public:
     explicit ASceneAudioModule(engine::AScene& scene) : engine::ASceneModule(scene) {}
     ~ASceneAudioModule() override = default;
 
@@ -31,12 +30,13 @@ public:
     void playMusic(const std::string& path, bool loop = false)
     {
         _music = std::make_unique<sf::Music>();
-        if (!_music->openFromFile(path)) {
+        if (!_music->openFromFile(path))
+        {
             std::cerr << "Failed to stream music of path: " << path << std::endl;
             _music.reset();
             return;
         }
-        _music->setLoop(loop);
+        _music->setLooping(loop);
         _music->play();
     }
 
@@ -51,7 +51,8 @@ public:
             return true;
 
         sf::SoundBuffer buffer;
-        if (!buffer.loadFromFile(path)) {
+        if (!buffer.loadFromFile(path))
+        {
             std::cerr << "Failed to load sound of path: " << path << std::endl;
             return false;
         }
@@ -65,13 +66,13 @@ public:
      */
     void playSound(const std::string& path)
     {
-        if (_soundBuffers.find(path) == _soundBuffers.end() && !loadSound(path)) {
+        if (_soundBuffers.find(path) == _soundBuffers.end() && !loadSound(path))
+        {
             std::cerr << "Failed to play sound of path: " << path << std::endl;
             return;
         }
 
-        auto sound = std::make_unique<sf::Sound>();
-        sound->setBuffer(*_soundBuffers[path]);
+        auto sound = std::make_unique<sf::Sound>(*_soundBuffers[path]);
         sound->play();
         _activeSounds.push_back(std::move(sound));
     }
@@ -81,11 +82,7 @@ public:
      */
     void update()
     {
-        _activeSounds.erase(std::remove_if(
-            _activeSounds.begin(),
-            _activeSounds.end(),
-            [](const std::unique_ptr<sf::Sound>& sound) { return sound->getStatus() == sf::Sound::Stopped; }),
-            _activeSounds.end());
+        _activeSounds.erase(std::remove_if(_activeSounds.begin(), _activeSounds.end(), [](const std::unique_ptr<sf::Sound>& sound) { return sound->getStatus() == sf::Sound::Status::Stopped; }), _activeSounds.end());
     }
 
     void stop()
@@ -95,7 +92,7 @@ public:
         _activeSounds.clear();
     }
 
-private:
+  private:
     std::unique_ptr<sf::Music> _music;
     std::map<std::string, std::shared_ptr<sf::SoundBuffer>> _soundBuffers;
     std::vector<std::unique_ptr<sf::Sound>> _activeSounds;

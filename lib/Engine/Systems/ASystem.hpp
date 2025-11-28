@@ -19,7 +19,7 @@ namespace engine
 class ASystem
 {
   public:
-    explicit ASystem(std::string name) : _registry(engine::RestrictedGame::instance().registry()), _name(std::move(name)) {}
+    explicit ASystem(std::string name) : _name(std::move(name)) {}
     virtual ~ASystem() = default;
 
     /**
@@ -45,7 +45,6 @@ class ASystem
     [[nodiscard]] std::string name() const { return _name; }
 
   protected:
-    ecs::Registry& _registry;
     bool _enabled = true;
     const std::string _name;
 };

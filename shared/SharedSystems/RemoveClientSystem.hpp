@@ -21,13 +21,13 @@ class RemoveClientSystem final : public engine::ASystem
   public:
     explicit RemoveClientSystem() : ASystem("RemoveClientSystem") {}
 
-    void execute(const asio::ip::udp::endpoint& src, const std::shared_ptr<ANetworkSceneModule>& net) const
+    void execute(ecs::Registry& registry, const asio::ip::udp::endpoint& src, const std::shared_ptr<ANetworkSceneModule>& net) const
     {
-        for (auto& [entity, client] : _registry.view<Client>().each())
+        for (auto& [entity, client] : registry.view<Client>().each())
         {
             if (client.info.endpoint == src)
             {
-                _registry.remove(entity);
+                registry.remove(entity);
                 break;
             }
         }

@@ -11,37 +11,33 @@
 #include <chrono>
 #include <memory>
 
-#include <Engine/AScene.hpp>
 #include <ECS/Registry.hpp>
+#include <Engine/AScene.hpp>
 
 // Game specific
 #include <SFML/Window/Keyboard.hpp>
 #include <set>
 
-class HomeScreen final : public engine::AScene {
-public:
-    HomeScreen(const std::string& name) : AScene(name)
-    {
-    }
+class HomeScreen final : public engine::AScene
+{
+  public:
+    HomeScreen(const std::string& name) : AScene(name) {}
 
     void initialize() override;
 
-    void update(const double& deltaTime) override;
+    void update(ecs::Registry& registry, const double& deltaTime) override;
 
-    void onEnter() override;
+    void onEnter(ecs::Registry& registry) override;
 
-    void onEnter(const AScene& lastScene) override;
+    void onEnter(ecs::Registry& registry, const AScene& lastScene) override;
 
     void onExit() override;
 
-    void onExit(const AScene& nextScene) override;
+    void onExit(ecs::Registry& registry, const AScene& nextScene) override;
 
-private:
-
-public:
-private:
+  private:
+  public:
+  private:
 };
 
-
-
-#endif //HOME_SCREEN_HPP
+#endif // HOME_SCREEN_HPP

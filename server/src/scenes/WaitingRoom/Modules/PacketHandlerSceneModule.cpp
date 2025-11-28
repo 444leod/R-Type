@@ -12,11 +12,11 @@
 namespace waiting_room
 {
 
-void handleDisconnect(ecs::Registry&, const std::shared_ptr<ANetworkSceneModule>& net, const asio::ip::udp::endpoint& src, ntw::UDPPacket&)
+void handleDisconnect(ecs::Registry& registry, const std::shared_ptr<ANetworkSceneModule>& net, const asio::ip::udp::endpoint& src, ntw::UDPPacket&)
 {
     static RemoveClientSystem removeClientSystem{};
 
-    removeClientSystem.execute(src, net);
+    removeClientSystem.execute(registry, src, net);
 }
 
 void handleConnect(ecs::Registry& registry, const std::shared_ptr<ANetworkSceneModule>& net, const asio::ip::udp::endpoint& src, ntw::UDPPacket& packet)

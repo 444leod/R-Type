@@ -15,10 +15,9 @@ class ResourcesManager;
 
 #include "ResourcesManager.hpp"
 
-
 #include "PremadeSystems/Render/DebugDrawSystem.hpp"
-#include "PremadeSystems/Render/DrawInputsSystem.hpp"
 #include "PremadeSystems/Render/DrawButtonsSystem.hpp"
+#include "PremadeSystems/Render/DrawInputsSystem.hpp"
 #include "PremadeSystems/Render/DrawShapeSystem.hpp"
 #include "PremadeSystems/Render/DrawSpritesSystem.hpp"
 #include "PremadeSystems/Render/DrawTextsSystem.hpp"
@@ -39,7 +38,8 @@ class GameRenderingModule final : public engine::AGameModule
 {
   public:
     GameRenderingModule(const std::uint32_t& width, const std::uint32_t& height, std::string title)
-        : _title(std::move(title)), _mode(width, height), _spritesSystem(_resourcesManager), _textsSystem(_resourcesManager), _buttonSystem(_resourcesManager), _inputSystem(_resourcesManager), _debugDrawSystem(), _buttonClickedSystem(), _shapeSystem()
+        : _title(std::move(title)), _mode(sf::Vector2u(width, height)), _spritesSystem(_resourcesManager), _textsSystem(_resourcesManager), _buttonSystem(_resourcesManager), _inputSystem(_resourcesManager), _debugDrawSystem(), _buttonClickedSystem(),
+          _shapeSystem()
     {
     }
     ~GameRenderingModule() override = default;
@@ -55,34 +55,33 @@ class GameRenderingModule final : public engine::AGameModule
 
     void stop() override { this->_window.close(); }
 
-    void update() override
+    void update(ecs::Registry& registry) override
     {
-        sf::Event event{};
-        while (this->_window.pollEvent(event))
+        while (auto event = this->_window.pollEvent())
         {
-            if (event.type == sf::Event::Closed)
+            if (event->is<sf::Event::Closed>())
             {
                 engine::RestrictedGame::instance().stop();
                 return;
             }
-            _buttonClickedSystem.execute(event);
+            _buttonClickedSystem.execute(registry, *event);
             if (this->_target == nullptr)
                 continue;
 
-            this->_target->trigger(event);
+            this->_target->trigger(*event);
         }
 
         this->_window.clear();
         // TODO: Should find a cool way of letting the user decide on the ordering of those.
-        this->_spritesSystem.execute(this->_window);
-        this->_textsSystem.execute(this->_window);
-        this->_buttonSystem.execute(this->_window);
-        this->_inputSystem.execute(this->_window);
-        this->_debugDrawSystem.execute(this->_window);
-        this->_shapeSystem.execute(this->_window);
+        this->_spritesSystem.execute(registry, this->_window);
+        this->_textsSystem.execute(registry, this->_window);
+        this->_buttonSystem.execute(registry, this->_window);
+        this->_inputSystem.execute(registry, this->_window);
+        this->_debugDrawSystem.execute(registry, this->_window);
+        this->_shapeSystem.execute(registry, this->_window);
         // Execute additional scene systems
         if (this->_target != nullptr)
-            this->_target->executeSystems(this->_window);
+            this->_target->executeSystems(registry, this->_window);
         this->_window.display();
     }
 

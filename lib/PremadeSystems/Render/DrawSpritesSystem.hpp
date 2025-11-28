@@ -24,34 +24,38 @@ class DrawSpritesSystem final : public ARenderSystem
   public:
     explicit DrawSpritesSystem(ResourcesManager& resourceManager) : ARenderSystem("DrawSpritesSystem"), _textures(resourceManager.textures()) {}
 
-    void execute(sf::RenderWindow& window) override
+    void execute(ecs::Registry& registry, sf::RenderWindow& window) override
     {
-        sf::Sprite sp{};
         auto vec = std::vector<std::tuple<ecs::Entity, Sprite, Transform>>{};
 
-        auto view = _registry.view<Sprite, Transform>();
+        auto view = registry.view<Sprite, Transform>();
         vec.reserve(view.size());
 
         view.each(
             [&](const ecs::Entity& entity, Sprite& sprite, const Transform& transform)
             {
-                try {
+                try
+                {
                     if (!_textures.contains(sprite.texture))
                     {
                         sf::Texture texture;
-                        if (!texture.loadFromFile(sprite.texture)) {
+                        if (!texture.loadFromFile(sprite.texture))
+                        {
                             std::cerr << "Failed to load texture: " << sprite.texture << std::endl;
-                            return;  // Skip this entity if texture loading fails
+                            return; // Skip this entity if texture loading fails
                         }
                         _textures[sprite.texture] = texture;
                     }
 
                     const auto& tex = _textures.at(sprite.texture);
-                    if (!sprite.textureRect.has_value()) {
+                    if (!sprite.textureRect.has_value())
+                    {
                         sprite.textureRect = IntRect(0, 0, tex.getSize().x, tex.getSize().y);
                     }
                     vec.emplace_back(entity, sprite, transform);
-                } catch (const std::exception& e) {
+                }
+                catch (const std::exception& e)
+                {
                     std::cerr << "Error processing sprite for entity " << entity << ": " << e.what() << std::endl;
                 }
             });
@@ -60,25 +64,25 @@ class DrawSpritesSystem final : public ARenderSystem
 
         for (const auto& [entity, sprite, transform] : vec)
         {
-            try {
-                if (!_textures.contains(sprite.texture)) continue;
-                
-                sp.setTexture(_textures.at(sprite.texture));
-                sp.setScale(sprite.scale.first, sprite.scale.second);
-                sp.setOrigin(sprite.origin.first, sprite.origin.second);
-                sp.setPosition(transform.x, transform.y);
-                sp.setRotation(transform.rotation);
+            try
+            {
+                if (!_textures.contains(sprite.texture))
+                    continue;
+
+                sf::Sprite sp(_textures.at(sprite.texture));
+                sp.setScale(sf::Vector2f(sprite.scale.first, sprite.scale.second));
+                sp.setOrigin(sf::Vector2f(sprite.origin.first, sprite.origin.second));
+                sp.setPosition(sf::Vector2f(transform.x, transform.y));
+                sp.setRotation(sf::degrees(transform.rotation));
                 if (sprite.textureRect.has_value())
                 {
-                    sp.setTextureRect(sf::IntRect(
-                        sprite.textureRect->left,
-                        sprite.textureRect->top,
-                        sprite.textureRect->width,
-                        sprite.textureRect->height
-                    ));
+                    auto rect = sf::Rect<int>(sf::Vector2i(sprite.textureRect->left, sprite.textureRect->top), sf::Vector2i(sprite.textureRect->width, sprite.textureRect->height));
+                    sp.setTextureRect(rect);
                 }
                 window.draw(sp);
-            } catch (const std::exception& e) {
+            }
+            catch (const std::exception& e)
+            {
                 std::cerr << "Error drawing sprite for entity " << entity << ": " << e.what() << std::endl;
             }
         }

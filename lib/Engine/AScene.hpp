@@ -30,7 +30,7 @@ concept ConstructibleSceneModule = std::constructible_from<T, AScene&, Params...
 class AScene
 {
   public:
-    explicit AScene(std::string name) : _registry(engine::RestrictedGame::instance().registry()), _manager(engine::RestrictedGame::instance().scenes()), _name(std::move(name)) {}
+    explicit AScene(std::string name) : _manager(engine::RestrictedGame::instance().scenes()), _name(std::move(name)) {}
 
     virtual ~AScene() = default;
 
@@ -43,7 +43,7 @@ class AScene
      * @brief Called every frame
      * @param deltaTime The time between this frame and the last
      */
-    virtual void update(const double& deltaTime) = 0;
+    virtual void update(ecs::Registry& registry, const double& deltaTime) = 0;
 
     template <SceneModule T> [[nodiscard]] std::shared_ptr<T> getModule()
     {
@@ -65,13 +65,13 @@ class AScene
     /**
      * @brief Called when the Scene starts without a predecessor
      */
-    virtual void onEnter() = 0;
+    virtual void onEnter(ecs::Registry& registry) = 0;
 
     /**
      * @brief Called when the Scene starts with a predecessor
      * @param lastScene A reference to the previous scene
      */
-    virtual void onEnter(const AScene& lastScene) = 0;
+    virtual void onEnter(ecs::Registry& registry, const AScene& lastScene) = 0;
 
     /**
      * @brief Called when the Scene shuts with no successor
@@ -82,9 +82,7 @@ class AScene
      * @brief Called when the Scene shuts with a successor
      * @param nextScene A reference to the successor
      */
-    virtual void onExit(const AScene& nextScene) = 0;
-
-    void flush() const { this->_registry.flush(); }
+    virtual void onExit(ecs::Registry& registry, const AScene& nextScene) = 0;
 
     /**
      * @brief Enables a system
@@ -133,7 +131,6 @@ class AScene
 
   protected:
   protected:
-    ecs::Registry& _registry;
     RestrictedSceneManager& _manager;
 
     std::vector<std::unique_ptr<AUpdateSystem>> _updateSystems;
@@ -142,13 +139,13 @@ class AScene
      * @brief Executes all the update systems in the scene
      * @param deltaTime The time between this frame and the last
      */
-    void _executeUpdateSystems(const double& deltaTime)
+    void _executeUpdateSystems(ecs::Registry& registry, const double& deltaTime)
     {
         for (const auto& system : this->_updateSystems)
         {
             if (system->isEnabled())
             {
-                system->execute(deltaTime);
+                system->execute(registry, deltaTime);
             }
         }
     }

@@ -20,9 +20,9 @@ class AnimateSystem final : public engine::AUpdateSystem
   public:
     explicit AnimateSystem() : AUpdateSystem("AnimateSystem") {}
 
-    void execute(const double& deltaTime) override
+    void execute(ecs::Registry& registry, const double& deltaTime) override
     {
-        _registry.view<Animation, Sprite>().each(
+        registry.view<Animation, Sprite>().each(
             [&](const ecs::Entity& entity, Animation& animation, Sprite& sprite)
             {
                 if (animation.currentFrame == animation.frameCount)
@@ -34,7 +34,7 @@ class AnimateSystem final : public engine::AUpdateSystem
                     else
                     {
                         const std::function<void(ecs::Entity entity)> func = animation.onEnd;
-                        _registry.removeComponent<Animation>(entity);
+                        registry.removeComponent<Animation>(entity);
                         func(entity);
                         return;
                     }

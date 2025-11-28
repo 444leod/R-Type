@@ -17,11 +17,11 @@
 namespace level1
 {
 
-void handleDisconnect(ecs::Registry&, const std::shared_ptr<ANetworkSceneModule>& net, const asio::ip::udp::endpoint& src, ntw::UDPPacket&)
+void handleDisconnect(ecs::Registry& registry, const std::shared_ptr<ANetworkSceneModule>& net, const asio::ip::udp::endpoint& src, ntw::UDPPacket&)
 {
     static RemoveClientSystem removeClientSystem{};
 
-    removeClientSystem.execute(src, net);
+    removeClientSystem.execute(registry, src, net);
 }
 
 void handleUserInput(ecs::Registry&, const std::shared_ptr<ANetworkSceneModule>& net, const asio::ip::udp::endpoint& source, ntw::UDPPacket& packet)
@@ -29,7 +29,7 @@ void handleUserInput(ecs::Registry&, const std::shared_ptr<ANetworkSceneModule>&
     UserInput input{};
     packet >> input;
 
-    if (input.key >= sf::Keyboard::Left && input.key <= sf::Keyboard::Down)
+    if (input.key >= sf::Keyboard::Key::Left && input.key <= sf::Keyboard::Key::Down)
     {
         static ShipMovementSystem shipMovementSystem(net);
         shipMovementSystem.execute(source, input);

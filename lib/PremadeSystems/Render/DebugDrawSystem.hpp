@@ -21,10 +21,10 @@ class DebugDrawSystem final : public ARenderSystem
   public:
     DebugDrawSystem() : ARenderSystem("DebugDrawSystem") {}
 
-    void execute(sf::RenderWindow& window) override
+    void execute(ecs::Registry& registry, sf::RenderWindow& window) override
     {
 
-        auto view = _registry.view<Debug, Hitbox, Transform>();
+        auto view = registry.view<Debug, Hitbox, Transform>();
 
         view.each(
             [&](const ecs::Entity& entity, const Debug&, const Hitbox& hitbox, const Transform& transform)
@@ -33,23 +33,23 @@ class DebugDrawSystem final : public ARenderSystem
                 {
                     const auto& [width, height, fillColor, outlineColor, outlineThickness] = std::get<shape::Rectangle>(hitbox.shape);
                     sf::RectangleShape shape(sf::Vector2f(width, height));
-                    shape.setPosition(transform.x + width / 2, transform.y + height / 2);
+                    shape.setPosition(sf::Vector2f(transform.x + width / 2, transform.y + height / 2));
                     shape.setFillColor(sf::Color(fillColor.r, fillColor.g, fillColor.b, fillColor.a));
                     shape.setOutlineColor(sf::Color(outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a));
                     shape.setOutlineThickness(outlineThickness);
-                    shape.setRotation(transform.rotation);
-                    shape.setOrigin(width / 2, height / 2);
+                    shape.setRotation(sf::degrees(transform.rotation));
+                    shape.setOrigin(sf::Vector2f(width / 2, height / 2));
                     window.draw(shape);
                 }
                 else if (std::holds_alternative<shape::Circle>(hitbox.shape))
                 {
                     const auto& [radius, fillColor, outlineColor, outlineThickness] = std::get<shape::Circle>(hitbox.shape);
                     sf::CircleShape shape(radius);
-                    shape.setPosition(transform.x, transform.y);
+                    shape.setPosition(sf::Vector2f(transform.x, transform.y));
                     shape.setFillColor(sf::Color(fillColor.r, fillColor.g, fillColor.b, fillColor.a));
                     shape.setOutlineColor(sf::Color(outlineColor.r, outlineColor.g, outlineColor.b, outlineColor.a));
                     shape.setOutlineThickness(outlineThickness);
-                    shape.setOrigin(radius, radius);
+                    shape.setOrigin(sf::Vector2f(radius, radius));
                     window.draw(shape);
                 }
             });

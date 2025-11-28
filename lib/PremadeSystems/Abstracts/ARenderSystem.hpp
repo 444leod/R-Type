@@ -20,7 +20,7 @@ class ARenderSystem : public engine::ASystem
      * @brief Execute a 'render' system's logic
      * @param window The window to render to
      */
-    virtual void execute(sf::RenderWindow& window) = 0;
+    virtual void execute(ecs::Registry& registry, sf::RenderWindow& window) = 0;
 };
 
 #endif /* !A_RENDER_SYSTEM_HPP_ */

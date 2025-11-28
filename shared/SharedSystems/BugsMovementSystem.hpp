@@ -9,7 +9,9 @@
 #define MOVEMENT_BUGS_SYSTEM_HPP_
 
 #include <Engine/Systems/AUpdateSystem.hpp>
+#include <SFML/System/Time.hpp>
 
+#include "PremadeComponents/Transform.hpp"
 #include "SharedComponents/Bug.hpp"
 
 #include <cmath>
@@ -19,7 +21,7 @@ class BugsMovementSystem final : public engine::AUpdateSystem
   public:
     explicit BugsMovementSystem() : AUpdateSystem("BugsMovementSystem") {}
 
-    void execute(const double& deltaTime) override
+    void execute(ecs::Registry& registry, const double& deltaTime) override
     {
         _registry.view<Bug, Transform>().each(
             [&](const Bug& bug, Transform& transform)
