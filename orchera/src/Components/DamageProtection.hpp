@@ -9,7 +9,7 @@
 #define DAMAGE_PROTECTION_HPP
 
 struct DamageProtection {
-    float duration;
+  double duration;
 };
 
-#endif //DAMAGE_PROTECTION_HPP
+#endif // DAMAGE_PROTECTION_HPP

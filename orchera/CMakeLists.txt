@@ -18,3 +18,4 @@ target_link_libraries(${PROJECT_NAME} PRIVATE asio::asio SFML::Graphics SFML::Wi
 target_include_directories(${PROJECT_NAME} PUBLIC ${LIB_DIR})
 target_include_directories(${PROJECT_NAME} PUBLIC ${INCLUDE_DIR})
 target_include_directories(${PROJECT_NAME} PUBLIC ${SHARED_DIR})
+target_include_directories(${PROJECT_NAME} PRIVATE src/)

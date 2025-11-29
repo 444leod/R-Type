@@ -8,10 +8,10 @@
 #ifndef ANIMATION_HPP
 #define ANIMATION_HPP
 
-#include "ECS/Entity.hpp"
-
 #include <cstdint>
 #include <functional>
+
+#include "ECS/Entity.hpp"
 
 /**
  * @struct Animation
@@ -20,8 +20,7 @@
  * This struct holds the properties and behaviors of an animation, including
  * frame size, duration, and looping behavior.
  */
-struct Animation
-{
+struct Animation {
     /**
      * @brief The time elapsed since the last frame.
      */
@@ -53,13 +52,12 @@ struct Animation
     unsigned int currentFrame = 1;
 
     /**
-     * @brief The function to call when the animation ends (if loop is false).
-     * @param entity The Entity that the animation is attached to.
+     * @brief A callback function to be called when the animation ends.
      *
-     * This function takes an Entity as a parameter and is called when the
-     * animation completes.
+     * This function takes an entity as a parameter and can be used to
+     * perform actions when the animation completes.
      */
-    std::function<void(const ecs::Entity& entity)> onEnd = [](const ecs::Entity&) {};
+    std::function<void(ecs::Entity)> onEnd = nullptr;
 };
 
 #endif // ANIMATION_HPP

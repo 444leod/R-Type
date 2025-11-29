@@ -18,73 +18,97 @@
 
 #include "../../../Components/Health.hpp"
 #include "../../../Components/Monster.hpp"
-
 #include "Config.hpp"
 
-const auto goblinSprite = Sprite("assets/orchera/Factions/Goblins/Troops/TNT/Red/TNT_Red.png", {1, 1}, {192 / 2, 192 / 2}, IntRect{0, 0, 192, 192});
+const auto GOBLIN_SPRITE = Sprite(
+    "assets/orchera/Factions/Goblins/Troops/TNT/Red/TNT_Red.png",
+    {1, 1},
+    {192 / 2, 192 / 2},
+    IntRect{.left = 0, .top = 0, .width = 192, .height = 192}
+);
 
-const auto goblinAnimation = Animation{.elapsedTime = 0, .frameSize = {192, 192}, .frameDuration = 0.20f, .frameCount = 6, .loop = true, .currentFrame = 0, .onEnd = [](ecs::Entity) {}};
+const auto GOBLIN_ANIMATION = Animation{
+    .elapsedTime = 0,
+    .frameSize = {192, 192},
+    .frameDuration = 0.20f,
+    .frameCount = 6,
+    .loop = true,
+    .currentFrame = 0,
+};
 
-const auto torchSprite = Sprite("assets/orchera/Factions/Goblins/Troops/Torch/Red/Torch_Red.png", {1, 1}, {192 / 2, 192 / 2}, IntRect{0, 0, 192, 192});
+const auto TORCH_SPRITE = Sprite(
+    "assets/orchera/Factions/Goblins/Troops/Torch/Red/Torch_Red.png",
+    {1, 1},
+    {192 / 2, 192 / 2},
+    IntRect{.left = 0, .top = 0, .width = 192, .height = 192}
+);
 
-const auto torchAnimation = Animation{.elapsedTime = 0, .frameSize = {192, 192}, .frameDuration = 0.20f, .frameCount = 7, .loop = true, .currentFrame = 0, .onEnd = [](ecs::Entity) {}};
+const auto TORCH_ANIMATION = Animation{
+    .elapsedTime = 0,
+    .frameSize = {192, 192},
+    .frameDuration = 0.20f,
+    .frameCount = 7,
+    .loop = true,
+    .currentFrame = 0,
+};
 
-class MonsterUpdateSystem final : public engine::AUpdateSystem
-{
+const double SPAWN_DELAY = 0.25f;
+
+class MonsterUpdateSystem final : public engine::AUpdateSystem {
   public:
     explicit MonsterUpdateSystem() : AUpdateSystem("MonsterUpdateSystem") {}
 
     void execute(ecs::Registry& registry, const double& deltaTime) override
     {
         spawnMonster(registry, deltaTime);
-        updateVelocity(registry);
+        UpdateVelocity(registry);
     }
 
   private:
-    const double spawnDelay = 0.25f;
-    double spawnCooldown = 0.f;
+    double _spawnCooldown = 0.f;
 
     void spawnMonster(ecs::Registry& registry, const double& deltaTime)
     {
-        spawnCooldown -= deltaTime;
-        if (spawnCooldown > 0)
+        _spawnCooldown -= deltaTime;
+        if (_spawnCooldown > 0)
             return;
 
-        spawnCooldown = spawnDelay;
+        _spawnCooldown = SPAWN_DELAY;
 
         const auto entity = registry.create();
         const auto randX = std::rand() % (598 - 140) + 70;
         const auto randY = std::rand() % (1012 - (70 + 200)) + 200;
         // std::cout << "Spawning monster at " << randX << ", " << randY << std::endl;
         registry.addComponent(entity, Monster{});
-        registry.addComponent(entity, Transform{.x = static_cast<float>(randX), .y = static_cast<float>(randY), .z = 0, .rotation = 0});
-        registry.addComponent(entity, Hitbox{.shape = shape::Circle{.radius = 30, .fillColor = {0, 255, 255, 80}}, .onCollision = [](const ecs::Entity&) {}});
+        registry.addComponent(
+            entity, Transform{.x = static_cast<float>(randX), .y = static_cast<float>(randY), .z = 0, .rotation = 0}
+        );
+        registry.addComponent(entity, Hitbox{.shape = shape::Circle{.radius = 30, .fillColor = {0, 255, 255, 80}}});
         // registry.addComponent(entity, Debug{});
         registry.addComponent(entity, Health{.health = 100, .maxHealth = 100});
 
-        if (std::rand() % 2 == 0)
-        {
-            registry.addComponent(entity, torchSprite);
-            registry.addComponent(entity, torchAnimation);
-        }
-        else
-        {
-            registry.addComponent(entity, goblinSprite);
-            registry.addComponent(entity, goblinAnimation);
+        if (std::rand() % 2 == 0) {
+            registry.addComponent(entity, TORCH_SPRITE);
+            registry.addComponent(entity, TORCH_ANIMATION);
+        } else {
+            registry.addComponent(entity, GOBLIN_SPRITE);
+            registry.addComponent(entity, GOBLIN_ANIMATION);
         }
     }
 
-    void updateVelocity(ecs::Registry& registry)
+    static void UpdateVelocity(ecs::Registry& registry)
     {
         // give a random velocity sometimes to the monster
-        registry.view<Monster, Transform>().each(
-            [&](const ecs::Entity& entity, const Monster& monster, Transform& transform)
-            {
-                if (std::rand() % 100 == 0)
-                {
-                    registry.addComponent(entity, Velocity{.x = static_cast<float>(std::rand() % 100 - 50), .y = static_cast<float>(std::rand() % 100 - 50)});
-                }
-            });
+        registry.view<Monster, Transform>().each([&](const ecs::Entity& entity, const Monster&, Transform&) {
+            if (std::rand() % 100 == 0) {
+                registry.addComponent(
+                    entity,
+                    Velocity{
+                        .x = static_cast<float>(std::rand() % 100 - 50), .y = static_cast<float>(std::rand() % 100 - 50)
+                    }
+                );
+            }
+        });
     }
 };
 

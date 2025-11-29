@@ -9,10 +9,11 @@
 #define TARGET_HPP
 
 #include <ECS/Entity.hpp>
+#include <cstdint>
 
-struct Target
-{
+struct Target {
     ecs::Entity target;
+    enum class State : std::uint8_t { IDLE, MOVING, ATTACKING } state;
 };
 
-#endif //TARGET_HPP
+#endif // TARGET_HPP

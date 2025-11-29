@@ -10,7 +10,9 @@
 
 #include "Entity.hpp"
 #include "Family.hpp"
+#include "Utils/Assert.hpp"
 
+#include <cassert>
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
@@ -66,14 +68,6 @@ template <typename T> class SparseSet final : public ISparseSet
         const auto denseEntity = this->_dense[sparseIndex];
         if (entity != denseEntity)
         {
-            if (entity == 6 || entity == 7)
-            {
-                std::cout << "Entity " << entity << " mismatch in dense array:" << std::endl;
-                std::cout << "Sparse[" << entity << "] = " << sparseIndex << std::endl;
-                std::cout << "Dense[" << sparseIndex << "] = " << denseEntity << std::endl;
-                std::cout << "Dense size: " << this->_dense.size() << std::endl;
-                std::cout << "Components size: " << this->_components.size() << std::endl;
-            }
             return false;
         }
 
@@ -113,28 +107,22 @@ template <typename T> class SparseSet final : public ISparseSet
      */
     T& set(const ecs::Entity& entity, T component)
     {
-        std::cout << "Setting component for entity " << entity << " in set " << Family<T>::name() << std::endl;
-
         if (entity >= this->_sparse.size())
         {
             const std::size_t newSize = this->_compute_resize(entity);
-            std::cout << "Resizing sparse array from " << this->_sparse.size() << " to " << newSize << std::endl;
             this->_sparse.resize(newSize, this->_dense.size());
         }
 
         if (this->contains(entity))
         {
-            std::cout << "Entity " << entity << " already exists in set, updating component" << std::endl;
             this->_components[this->_sparse[entity]] = component;
         }
         else
         {
-            std::cout << "Adding new entity " << entity << " to set" << std::endl;
             const std::size_t size = this->_dense.size();
             this->_dense.push_back(entity);
             this->_components.push_back(component);
             this->_sparse[entity] = size;
-            std::cout << "Added entity " << entity << " at index " << size << std::endl;
         }
         return this->_components[this->_sparse[entity]];
     }
@@ -146,7 +134,7 @@ template <typename T> class SparseSet final : public ISparseSet
     void remove(const ecs::Entity& entity) override
     {
         std::cout << "Attempting to remove entity " << entity << " from set " << Family<T>::name() << std::endl;
-        if (!this->contains(entity))
+        if (!this->contains(entity)) // something is wrong here
         {
             std::cout << "Entity " << entity << " not found in set" << std::endl;
             return;
@@ -155,12 +143,9 @@ template <typename T> class SparseSet final : public ISparseSet
         const auto currentIndex = this->_sparse[entity];
         const auto lastIndex = this->_dense.size() - 1;
 
-        std::cout << "Removing entity " << entity << " from index " << currentIndex << std::endl;
-
         if (currentIndex != lastIndex)
         {
             Entity lastEntity = this->_dense[lastIndex];
-            std::cout << "Moving last entity " << lastEntity << " from index " << lastIndex << " to " << currentIndex << std::endl;
 
             this->_dense[currentIndex] = lastEntity;
             this->_components[currentIndex] = this->_components[lastIndex];
@@ -173,7 +158,6 @@ template <typename T> class SparseSet final : public ISparseSet
         if (entity < this->_sparse.size())
         {
             this->_sparse[entity] = this->_dense.size() + 1;
-            std::cout << "Set invalid index " << this->_dense.size() + 1 << " for removed entity " << entity << std::endl;
         }
     }
 
@@ -182,14 +166,9 @@ template <typename T> class SparseSet final : public ISparseSet
      */
     void clear() noexcept override
     {
-        std::cout << "Clearing SparseSet for " << Family<T>::name() << std::endl;
-        std::cout << "Before clear - sparse size: " << _sparse.size() << ", dense size: " << _dense.size() << ", components size: " << _components.size() << std::endl;
-
         _sparse = std::vector<std::size_t>();
         _dense = std::vector<Entity>();
         _components = std::vector<T>();
-
-        std::cout << "After clear - sparse size: " << _sparse.size() << ", dense size: " << _dense.size() << ", components size: " << _components.size() << std::endl;
     }
 
     /**
@@ -230,11 +209,9 @@ template <typename T> class SparseSet final : public ISparseSet
      */
     void _add_in_sparse(const ecs::Entity& entity, std::size_t value)
     {
-        std::cout << "Adding entity " << entity << " to sparse array with value " << value << std::endl;
         if (this->_sparse.capacity() <= entity)
         {
             std::size_t newSize = this->_compute_resize(entity);
-            std::cout << "Resizing sparse array from " << this->_sparse.capacity() << " to " << newSize << std::endl;
 
             auto oldSize = this->_sparse.size();
             auto oldValues = this->_sparse;

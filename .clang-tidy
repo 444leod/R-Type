@@ -1,0 +1,123 @@
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-narrowing-conversions,
+  cert-*,
+  -cert-dcl50-cpp,
+  -cert-dcl58-cpp,
+  -cert-env33-c,
+  -cert-err58-cpp,
+  clang-analyzer-*,
+  -clang-analyzer-cplusplus.NewDeleteLeaks,
+  concurrency-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-c-arrays,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-macro-usage,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-union-access,
+  -cppcoreguidelines-pro-type-vararg,
+  google-*,
+  -google-readability-braces-around-statements,
+  -google-readability-namespace-comments,
+  -google-readability-todo,
+  -google-runtime-references,
+  hicpp-*,
+  -hicpp-braces-around-statements,
+  -hicpp-named-parameter,
+  -hicpp-no-array-decay,
+  -hicpp-signed-bitwise,
+  -hicpp-uppercase-literal-suffix,
+  -hicpp-use-auto,
+  -hicpp-vararg,
+  misc-*,
+  -misc-const-correctness,
+  -misc-include-cleaner,
+  -misc-non-private-member-variables-in-classes,
+  -misc-use-anonymous-namespace,
+  -misc-no-recursion,
+  modernize-*,
+  -modernize-avoid-c-arrays,
+  -modernize-use-nodiscard,
+  -modernize-use-trailing-return-type,
+  performance-*,
+  portability-*,
+  -portability-avoid-pragma-once,
+  readability-*,
+  -readability-braces-around-statements,
+  -readability-else-after-return,
+  -readability-function-cognitive-complexity,
+  -readability-identifier-length,
+  -readability-implicit-bool-conversion,
+  -readability-magic-numbers,
+  -readability-named-parameter,
+  -readability-uppercase-literal-suffix,
+  -readability-redundant-access-specifiers,
+  -readability-math-missing-parentheses
+
+HeaderFilterRegex: ".*"
+
+FormatStyle: file
+User: laboratories
+
+CheckOptions:
+  # Naming conventions
+  readability-identifier-naming.NamespaceCase: lower_case
+
+  readability-identifier-naming.VariableCase: camelBack
+  readability-identifier-naming.StaticVariableCase: CamelCase
+  readability-identifier-naming.StaticConstantCase: UPPER_CASE
+  readability-identifier-naming.GlobalConstantCase: UPPER_CASE
+  readability-identifier-naming.GlobalVariableCase: CamelCase
+  readability-identifier-naming.ConstexprVariableCase: UPPER_CASE
+
+  readability-identifier-naming.FunctionCase: CamelCase
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  readability-identifier-naming.TemplateParameterCase: CamelCase
+
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.ClassMethodCase: CamelCase
+
+  readability-identifier-naming.MethodCase: camelBack
+  readability-identifier-naming.PublicMemberCase: camelBack
+  readability-identifier-naming.PrivateMemberCase: camelBack
+  readability-identifier-naming.PrivateMemberPrefix: "_"
+  readability-identifier-naming.ProtectedMemberCase: camelBack
+  readability-identifier-naming.ProtectedMemberPrefix: "_"
+
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: CamelCase
+
+  # Function length and complexity limits
+  readability-function-size.LineThreshold: 200
+  readability-function-size.StatementThreshold: 100
+  readability-function-size.BranchThreshold: 10
+  readability-function-size.ParameterThreshold: 8
+  readability-function-size.NestingThreshold: 4
+
+  # Performance options
+  performance-unnecessary-value-param.AllowedTypes: "std::function;std::string_view"
+  performance-move-const-arg.CheckTriviallyCopyableMove: false
+
+  # Modernization options
+  modernize-use-auto.MinTypeNameLength: 8
+  modernize-loop-convert.MaxCopySize: 32
+  modernize-pass-by-value.IncludeStyle: google
+
+  # Misc options
+  misc-throw-by-value-catch-by-reference.CheckThrowTemporaries: true
+  misc-definitions-in-headers.UseHeaderFileExtension: true
+
+  # Portability
+  portability-simd-intrinsics.Suggest: true
+
+WarningsAsErrors: "*"
+SystemHeaders: false

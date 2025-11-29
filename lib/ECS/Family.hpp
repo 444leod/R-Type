@@ -104,19 +104,21 @@ namespace ecs
  * incrementing value each time it is called. The value starts from 0 and
  * increments by 1 with each call.
  */
-struct GENERATOR_API generator{/**
-                                * @brief Returns the next unique incrementing value.
-                                *
-                                * This static method returns a unique value that increments by 1 each time
-                                * it is called. The initial value is 0.
-                                *
-                                * @return The next unique incrementing value as a std::size_t.
-                                */
-    static std::size_t next(){static std::size_t value{};
-return value++;
-} // namespace ecs
-}
-;
+struct GENERATOR_API generator
+{ /**
+   * @brief Returns the next unique incrementing value.
+   *
+   * This static method returns a unique value that increments by 1 each time
+   * it is called. The initial value is 0.
+   *
+   * @return The next unique incrementing value as a std::size_t.
+   */
+    static std::size_t next()
+    {
+        static std::size_t value{};
+        return value++;
+    } // namespace ecs
+};
 
 /**
  * @brief A structure to provide a unique identifier for a given type.
@@ -127,8 +129,8 @@ return value++;
  *
  * @tparam Type The type for which the unique identifier is generated.
  */
-template <typename Type>
-struct GENERATOR_API final_type{
+template <typename Type> struct GENERATOR_API final_type
+{
 #if defined GENERATOR_PRETTY_FUNCTION
     /**
      * @brief Returns the unique identifier for the type.
@@ -138,11 +140,13 @@ struct GENERATOR_API final_type{
      *
      * @return The unique identifier as a std::size_t.
      */
-    static constexpr std::size_t id(){constexpr auto value = hash(GENERATOR_PRETTY_FUNCTION);
-return value;
-}
+    static constexpr std::size_t id()
+    {
+        constexpr auto value = hash(GENERATOR_PRETTY_FUNCTION);
+        return value;
+    }
 
-static constexpr std::string name() { return get_type_name(GENERATOR_PRETTY_FUNCTION); }
+    static constexpr std::string name() { return get_type_name(GENERATOR_PRETTY_FUNCTION); }
 #else
     /**
      * @brief Returns the unique identifier for the type.
@@ -152,14 +156,15 @@ static constexpr std::string name() { return get_type_name(GENERATOR_PRETTY_FUNC
      *
      * @return The unique identifier as a std::size_t.
      */
-    static std::size_t id(){static const std::size_t value = generator::next();
-return value;
-}
+    static std::size_t id()
+    {
+        static const std::size_t value = generator::next();
+        return value;
+    }
 
-static std::string name() { return typeid(Type).name(); }
+    static std::string name() { return typeid(Type).name(); }
 #endif
-}
-;
+};
 
 /**
  * @brief A structure to provide the unique id of a given raw type.
@@ -192,6 +197,6 @@ template <typename T> struct GENERATOR_API Family
      */
     static constexpr std::string name() { return final_type<Type>::name(); }
 };
-}
+} // namespace ecs
 
 #endif // FAMILY_HPP

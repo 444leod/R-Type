@@ -15,12 +15,25 @@
 
 #include <algorithm>
 #include <cassert>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <vector>
 
 namespace ecs
 {
+
+struct IComponentCallbacks
+{
+    virtual ~IComponentCallbacks() = default;
+};
+
+template <typename T> struct ComponentCallbacks : public IComponentCallbacks
+{
+    using Callback = std::function<void(Entity, T&)>;
+    Callback onCreate;
+    Callback onDelete;
+};
 
 /**
  * @brief The class representation of the  Registry.
@@ -50,8 +63,6 @@ class Registry
     unsigned int create()
     {
         const auto entity = Registry::_get_new_entity_id();
-
-        std::cout << "Creating entity: " << entity << std::endl;
 
         _entities.emplace_back(entity);
         return entity;
@@ -110,11 +121,10 @@ class Registry
      * @tparam Component The type of component to keep
      * @tparam OtherComponents Additional types of components to keep
      */
-    template <typename Component, typename... OtherComponents>
-    void clear_except()
+    template <typename Component, typename... OtherComponents> void clear_except()
     {
-        const auto types = { Family<Component>::id(), Family<OtherComponents>::id()... };
-        for (auto const &[id, sparse] : _sparse_sets)
+        const auto types = {Family<Component>::id(), Family<OtherComponents>::id()...};
+        for (auto const& [id, sparse] : _sparse_sets)
         {
             if (std::ranges::find(types, id) == types.end())
                 sparse->clear();
@@ -127,17 +137,16 @@ class Registry
      * @param entity The Entity to attach to
      * @param component The Component information to attach
      */
-    template <typename T>
-    T& addComponent(Entity entity, const T& component)
+    template <typename T> T& addComponent(Entity entity, const T& component)
     {
         const auto id = Family<T>::id();
         SparseSet<T>* set = nullptr;
 
-        std::cout << "Adding component " << Family<T>::name() << " to entity " << entity << std::endl;
         if (!this->_sparse_sets.contains(id))
         {
             set = new SparseSet<T>();
             this->_sparse_sets[id] = set;
+            // _component_callbacks[id] = std::make_unique<ComponentCallbacks<T>>();
         }
         else
             set = dynamic_cast<SparseSet<T>*>(this->_sparse_sets.at(id));
@@ -239,26 +248,28 @@ class Registry
 
         if (!set->contains(entity))
         {
-            throw std::out_of_range(entity + " does not have the component " + Family<T>::name());
+            throw std::out_of_range(std::to_string(entity) + " does not have the component " + Family<T>::name());
         }
 
         return set->at(entity);
     }
 
   private:
+    template <typename T> ComponentCallbacks<T>* getCallbacks()
+    {
+        const size_t componentId = Family<T>::id();
+
+        auto& ptr = _component_callbacks[componentId];
+        return static_cast<ComponentCallbacks<T>*>(ptr.get());
+    }
+
     /**
      * @brief Gets a new available Entity ID
      * @return A new unique Entity ID
      */
-    static Entity _get_new_entity_id()
-    {
-        return _get_entity_counter()++;
-    }
+    static Entity _get_new_entity_id() { return _get_entity_counter()++; }
 
-    static void _reset_entity_counter()
-    {
-        _get_entity_counter() = 1;
-    }
+    static void _reset_entity_counter() { _get_entity_counter() = 1; }
 
     static Entity& _get_entity_counter()
     {
@@ -269,6 +280,7 @@ class Registry
     std::vector<Entity> _queue_remove = {};
     std::vector<Entity> _entities = {};
     std::map<std::size_t, ISparseSet*> _sparse_sets = {};
+    std::unordered_map<std::size_t, std::unique_ptr<IComponentCallbacks>> _component_callbacks;
 };
 } // namespace ecs
 

@@ -12,25 +12,20 @@
 
 #include "../../../Components/DamageProtection.hpp"
 
-#include "Config.hpp"
+class DamageProtectionSystem final : public engine::AUpdateSystem {
+public:
+  DamageProtectionSystem() : AUpdateSystem("DamageProtectionSystem") {}
 
-class DamageProtectionSystem final : public engine::AUpdateSystem
-{
-  public:
-    DamageProtectionSystem() : AUpdateSystem("DamageProtectionSystem") {}
+  void execute(ecs::Registry& registry, const double& deltaTime) final
+  {
+    registry.view<DamageProtection>().each([&](const ecs::Entity& entity, DamageProtection& damageProtection) {
+      damageProtection.duration -= deltaTime;
+      if (damageProtection.duration <= 0)
+        registry.removeComponent<DamageProtection>(entity);
+    });
+  }
 
-    void execute(ecs::Registry& registry, const double& deltaTime)
-    {
-        registry.view<DamageProtection>().each(
-            [&](const ecs::Entity& entity, DamageProtection& damageProtection)
-            {
-                damageProtection.duration -= deltaTime;
-                if (damageProtection.duration <= 0)
-                    registry.removeComponent<DamageProtection>(entity);
-            });
-    }
-
-  private:
+private:
 };
 
 #endif // DAMAGE_PROTECTION_SYSTEM_HPP

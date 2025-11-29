@@ -5,14 +5,16 @@
 ** ARenderSystem
 */
 
-#ifndef A_RENDER_SYSTEM_HPP_
-#define A_RENDER_SYSTEM_HPP_
+#ifndef LIB_PREMADE_SYSTEMS_ABSTRACTS_ARENDERSYSTEM_HPP_
+#define LIB_PREMADE_SYSTEMS_ABSTRACTS_ARENDERSYSTEM_HPP_
 
 #include <Engine/Systems/ASystem.hpp>
 #include <SFML/Graphics.hpp>
 
-class ARenderSystem : public engine::ASystem
-{
+// #include "PremadeModules/Rendering/ASceneRenderingModule.hpp"
+// #include "PremadeModules/Rendering/GameRenderingModule.hpp"
+
+class ARenderSystem : public engine::ASystem {
   public:
     explicit ARenderSystem(const std::string& name) : ASystem(name) {}
 
@@ -23,4 +25,4 @@ class ARenderSystem : public engine::ASystem
     virtual void execute(ecs::Registry& registry, sf::RenderWindow& window) = 0;
 };
 
-#endif /* !A_RENDER_SYSTEM_HPP_ */
+#endif // LIB_PREMADE_SYSTEMS_ABSTRACTS_ARENDERSYSTEM_HPP_

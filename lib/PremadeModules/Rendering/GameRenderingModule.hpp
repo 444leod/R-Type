@@ -5,7 +5,8 @@
 ** GameRenderingModule
 */
 
-#pragma once
+#ifndef GAME_RENDERING_MODULE_HPP_
+#define GAME_RENDERING_MODULE_HPP_
 
 class ResourcesManager;
 
@@ -13,8 +14,7 @@ class ResourcesManager;
 #include <cstdint>
 #include <utility>
 
-#include "ResourcesManager.hpp"
-
+#include "PremadeSystems/Event/ButtonClickedSystem.hpp"
 #include "PremadeSystems/Render/DebugDrawSystem.hpp"
 #include "PremadeSystems/Render/DrawButtonsSystem.hpp"
 #include "PremadeSystems/Render/DrawInputsSystem.hpp"
@@ -22,29 +22,33 @@ class ResourcesManager;
 #include "PremadeSystems/Render/DrawSpritesSystem.hpp"
 #include "PremadeSystems/Render/DrawTextsSystem.hpp"
 
-#include "PremadeSystems/Event/ButtonClickedSystem.hpp"
-
 #include "ASceneRenderingModule.hpp"
 #include "Engine/AScene.hpp"
 #include "Engine/Game.hpp"
 #include "Engine/Modules/AGameModule.hpp"
+#include "ResourcesManager.hpp"
 
-namespace ecs
-{
-class Registry;
+namespace ecs {
+    class Registry;
 }
 
-class GameRenderingModule final : public engine::AGameModule
-{
+class GameRenderingModule final : public engine::AGameModule {
   public:
     GameRenderingModule(const std::uint32_t& width, const std::uint32_t& height, std::string title)
-        : _title(std::move(title)), _mode(sf::Vector2u(width, height)), _spritesSystem(_resourcesManager), _textsSystem(_resourcesManager), _buttonSystem(_resourcesManager), _inputSystem(_resourcesManager), _debugDrawSystem(), _buttonClickedSystem(),
-          _shapeSystem()
-    {
-    }
+        : _title(std::move(title)), _mode(sf::Vector2u(width, height)), _spritesSystem(_resourcesManager),
+          _textsSystem(_resourcesManager), _buttonSystem(_resourcesManager), _inputSystem(_resourcesManager)
+    {}
     ~GameRenderingModule() override = default;
 
-    void start(engine::AScene&) override { this->_window.create(this->_mode, this->_title); }
+    GameRenderingModule(const GameRenderingModule&) = delete;
+    GameRenderingModule& operator=(const GameRenderingModule&) = delete;
+    GameRenderingModule(GameRenderingModule&&) = delete;
+    GameRenderingModule& operator=(GameRenderingModule&&) = delete;
+
+    void start(engine::AScene&) override
+    {
+        this->_window.create(this->_mode, this->_title);
+    }
 
     void refresh(engine::AScene& scene) override
     {
@@ -53,15 +57,16 @@ class GameRenderingModule final : public engine::AGameModule
             return;
     }
 
-    void stop() override { this->_window.close(); }
+    void stop() override
+    {
+        this->_window.close();
+    }
 
     void update(ecs::Registry& registry) override
     {
-        while (auto event = this->_window.pollEvent())
-        {
-            if (event->is<sf::Event::Closed>())
-            {
-                engine::RestrictedGame::instance().stop();
+        while (auto event = this->_window.pollEvent()) {
+            if (event->is<sf::Event::Closed>()) {
+                engine::RestrictedGame::Instance().stop();
                 return;
             }
             _buttonClickedSystem.execute(registry, *event);
@@ -77,7 +82,7 @@ class GameRenderingModule final : public engine::AGameModule
         this->_textsSystem.execute(registry, this->_window);
         this->_buttonSystem.execute(registry, this->_window);
         this->_inputSystem.execute(registry, this->_window);
-        this->_debugDrawSystem.execute(registry, this->_window);
+        // this->_debugDrawSystem.execute(registry, this->_window);
         this->_shapeSystem.execute(registry, this->_window);
         // Execute additional scene systems
         if (this->_target != nullptr)
@@ -104,3 +109,5 @@ class GameRenderingModule final : public engine::AGameModule
 
     ButtonClickedSystem _buttonClickedSystem;
 };
+
+#endif /* !GAME_RENDERING_MODULE_HPP_ */

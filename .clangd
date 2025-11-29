@@ -1,0 +1,20 @@
+CompileFlags:
+  CompilationDatabase: build
+  Add: 
+    - "-std=c++20"
+    - "-I./lib"
+    - "-I./orchera/include"
+    - "-I./shared"
+
+InlayHints:
+  Enabled: true
+  ParameterNames: true
+  DeducedTypes: true
+
+Hover:
+  ShowAKA: true
+
+Diagnostics:
+  ClangTidy:
+    Remove:
+      - readability-function-size
