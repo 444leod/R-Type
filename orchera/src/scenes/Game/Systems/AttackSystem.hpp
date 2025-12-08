@@ -8,7 +8,7 @@
 #ifndef ATTACK_SYSTEM_HPP
 #define ATTACK_SYSTEM_HPP
 
-#include <Engine/Systems/AUpdateSystem.hpp>
+#include <PremadeSystems/Update/AUpdateSystem.hpp>
 #include <cmath>
 
 #include "PremadeComponents/Displayable/Animation.hpp"
@@ -16,6 +16,7 @@
 #include "PremadeComponents/Hitbox.hpp"
 #include "PremadeComponents/Transform.hpp"
 #include "PremadeComponents/Velocity.hpp"
+#include "PremadeComponents/WorldTransform.hpp"
 
 #include "Components/Arrow.hpp"
 #include "Components/Target.hpp"
@@ -138,6 +139,9 @@ class AttackSystem final : public engine::AUpdateSystem {
 
             registry.addComponent(
                 arrow, Transform{.x = source.x, .y = source.y, .z = 1, .rotation = static_cast<float>(angle)}
+            );
+            registry.addComponent(
+                arrow, WorldTransform{.x = source.x, .y = source.y, .z = 1, .rotation = static_cast<float>(angle)}
             );
 
             registry.addComponent(arrow, ARROW_SPRITE);

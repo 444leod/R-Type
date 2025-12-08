@@ -8,13 +8,14 @@
 #ifndef MONSTER_UPDATE_SYSTEM_HPP
 #define MONSTER_UPDATE_SYSTEM_HPP
 
-#include <Engine/Systems/AUpdateSystem.hpp>
+#include <PremadeSystems/Update/AUpdateSystem.hpp>
 
 #include "PremadeComponents/Displayable/Animation.hpp"
 #include "PremadeComponents/Displayable/Sprite.hpp"
 #include "PremadeComponents/Hitbox.hpp"
 #include "PremadeComponents/Transform.hpp"
 #include "PremadeComponents/Velocity.hpp"
+#include "PremadeComponents/WorldTransform.hpp"
 
 #include "../../../Components/Health.hpp"
 #include "../../../Components/Monster.hpp"
@@ -82,6 +83,10 @@ class MonsterUpdateSystem final : public engine::AUpdateSystem {
         registry.addComponent(entity, Monster{});
         registry.addComponent(
             entity, Transform{.x = static_cast<float>(randX), .y = static_cast<float>(randY), .z = 0, .rotation = 0}
+        );
+        registry.addComponent(
+            entity,
+            WorldTransform{.x = static_cast<float>(randX), .y = static_cast<float>(randY), .z = 0, .rotation = 0}
         );
         registry.addComponent(entity, Hitbox{.shape = shape::Circle{.radius = 30, .fillColor = {0, 255, 255, 80}}});
         // registry.addComponent(entity, Debug{});

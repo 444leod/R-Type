@@ -5,28 +5,27 @@
 ** main
 */
 
-#include "scenes/Game/Game.hpp"
 #include <Engine/Game.hpp>
 
-#include "PremadeModules/Rendering/GameRenderingModule.hpp"
-#include "PremadeModules/Rendering/ASceneRenderingModule.hpp"
+#include "PremadeModules/Rendering/SFML/SFMLGameRenderingModule.hpp"
 
+#include "scenes/Game/Game.hpp"
 #include "scenes/HomeScreen/HomeScreen.hpp"
 
-int main() {
+int main()
+{
     auto game = engine::Game();
 
-    game.addModule<GameRenderingModule>(598, 1012, "Orchera");
+    game.addModule<SFMLGameRenderingModule>(598, 1012, "Orchera");
 
     const auto homeScreen = game.registerScene<HomeScreen>("home screen");
     {
-        homeScreen->addModule<ASceneRenderingModule>();
+        // homeScreen->addModule<ASceneRenderingModule>();
     }
-
 
     const auto gameScene = game.registerScene<Game>("game");
     {
-        gameScene->addModule<ASceneRenderingModule>();
+        // gameScene->addModule<ASceneRenderingModule>();
     }
 
     game.run();

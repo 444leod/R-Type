@@ -10,27 +10,41 @@
 
 #include <ECS/Registry.hpp>
 #include <Engine/AScene.hpp>
+#include <PremadeModules/Rendering/SFML/SFMLEventAwareScene.hpp>
+#include <PremadeModules/Rendering/SFML/SFMLRenderingScene.hpp>
 #include <SFML/Window/Keyboard.hpp>
 
-class HomeScreen final : public engine::AScene {
-public:
-  explicit HomeScreen(const std::string& name) : AScene(name) {}
+#include "PremadeSystems/Render/SFML/DebugDrawSystem.hpp"
+#include "PremadeSystems/Render/SFML/DrawButtonsSystem.hpp"
+#include "PremadeSystems/Render/SFML/DrawSpritesSystem.hpp"
+#include "PremadeSystems/Render/SFML/DrawTextsSystem.hpp"
 
-  void initialize() override;
+class HomeScreen final : public engine::AScene, public SFMLRenderingScene, public SFMLEventAwareScene {
+  public:
+    explicit HomeScreen(const std::string& name) : AScene(name) {}
 
-  void update(ecs::Registry& registry, const double& deltaTime) override;
+    void initialize() override;
 
-  void onEnter(ecs::Registry& registry) override;
+    void update(ecs::Registry& registry, const double& deltaTime) override;
 
-  void onEnter(ecs::Registry& registry, const AScene& lastScene) override;
+    void render(ecs::Registry& registry, RenderQueue<SFMLRenderingScene::Request>& requests) override;
+    void loadResources(std::unique_ptr<SFMLRenderingScene::ResourcesManagerType>& resourcesManager) override;
 
-  void onExit() override;
+    void trigger(const sf::Event& event, ecs::Registry& registry) override;
 
-  void onExit(ecs::Registry& registry, const AScene& nextScene) override;
+    void onEnter(ecs::Registry& registry) override;
 
-private:
-public:
-private:
+    void onEnter(ecs::Registry& registry, const AScene& lastScene) override;
+
+    void onExit() override;
+
+    void onExit(ecs::Registry& registry, const AScene& nextScene) override;
+
+  private:
+    DrawTextsSystem _drawTextsSystem;
+    DrawButtonsSystem _drawButtonsSystem;
+    DrawSpritesSystem _drawSpritesSystem;
+    DebugDrawSystem _debugDrawSystem;
 };
 
 #endif // HOME_SCREEN_HPP

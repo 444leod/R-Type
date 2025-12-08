@@ -6,6 +6,7 @@
 !build/.gitkeep
 build
 build/*
+dist
 
 # Precompiled Headers
 *.gch

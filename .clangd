@@ -1,6 +1,6 @@
 CompileFlags:
   CompilationDatabase: build
-  Add: 
+  Add:
     - "-std=c++20"
     - "-I./lib"
     - "-I./orchera/include"

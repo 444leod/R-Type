@@ -11,8 +11,8 @@
 #include <Engine/Systems/ASystem.hpp>
 #include <SFML/Graphics.hpp>
 
-class AEventSystem : public engine::ASystem
-{
+template <typename EventType>
+class AEventSystem : public engine::ASystem {
   public:
     explicit AEventSystem(const std::string& name) : ASystem(name) {}
 
@@ -21,7 +21,7 @@ class AEventSystem : public engine::ASystem
      *
      * @param event The event to handle
      */
-    virtual void execute(ecs::Registry& registry, sf::Event& event) = 0;
+    virtual void execute(ecs::Registry& registry, EventType& event) = 0;
 };
 
 #endif // A_EVENT_SYSTEM_HPP

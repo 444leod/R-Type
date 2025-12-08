@@ -8,7 +8,8 @@
 #ifndef REMOVE_OUT_OF_BOUND_PROJECTILES_SYSTEM_HPP_
 #define REMOVE_OUT_OF_BOUND_PROJECTILES_SYSTEM_HPP_
 
-#include <Engine/Systems/AUpdateSystem.hpp>
+#include <PremadeSystems/Update/AUpdateSystem.hpp>
+#include <cmath>
 
 #include "PremadeComponents/Projectile.hpp"
 #include "PremadeComponents/Transform.hpp"
@@ -16,23 +17,22 @@
 
 #include "Config.hpp"
 
-#include <cmath>
-
-class RemoveOutOfBoundProjectilesSystem final : public engine::AUpdateSystem
-{
+class RemoveOutOfBoundProjectilesSystem final : public engine::AUpdateSystem {
   public:
     explicit RemoveOutOfBoundProjectilesSystem() : AUpdateSystem("RemoveOutOfBoundProjectilesSystem") {}
 
     void execute(ecs::Registry& registry, const double& deltaTime) override
     {
-        registry.view<Projectile, Velocity, Transform>().each(
-            [&](const ecs::Entity& entity, Projectile& projectile, const Velocity& velocity, const Transform& transform)
-            {
-                double distanceTraveled = std::sqrt(std::pow(velocity.x * SCALE * deltaTime, 2) + std::pow(velocity.y * SCALE * deltaTime, 2));
-                projectile.range -= distanceTraveled;
-                if (projectile.range < 0)
-                    registry.remove(entity);
-            });
+        registry.view<Projectile, Velocity, Transform>().each([&](const ecs::Entity& entity,
+                                                                  Projectile& projectile,
+                                                                  const Velocity& velocity,
+                                                                  const Transform& transform) {
+            double distanceTraveled =
+                std::sqrt(std::pow(velocity.x * SCALE * deltaTime, 2) + std::pow(velocity.y * SCALE * deltaTime, 2));
+            projectile.range -= distanceTraveled;
+            if (projectile.range < 0)
+                registry.remove(entity);
+        });
     }
 };
 

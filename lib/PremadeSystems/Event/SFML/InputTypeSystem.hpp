@@ -5,15 +5,15 @@
 #ifndef INPUTTYPESYSTEM_HPP
 #define INPUTTYPESYSTEM_HPP
 
-#include "PremadeComponents/Displayable/Input.hpp"
-#include "PremadeSystems/Abstracts/AEventSystem.hpp"
-
 #include <SFML/Graphics.hpp>
 
-inline std::string keyCodeToString(const sf::Keyboard::Key key)
+#include "PremadeSystems/Event/SFML/SFMLEventSystem.hpp"
+
+#include "PremadeComponents/Displayable/Input.hpp"
+
+inline std::string KeyCodeToString(const sf::Keyboard::Key key)
 {
-    switch (key)
-    {
+    switch (key) {
     case sf::Keyboard::Key::A:
         return "A";
     case sf::Keyboard::Key::B:
@@ -106,35 +106,30 @@ inline std::string keyCodeToString(const sf::Keyboard::Key key)
     }
 }
 
-class InputTypeSystem final : public AEventSystem
-{
+class InputTypeSystem final : public SFMLEventSystem {
   public:
-    explicit InputTypeSystem() : AEventSystem("InputTypeSystem") {}
+    explicit InputTypeSystem() : SFMLEventSystem("InputTypeSystem") {}
 
     void execute(ecs::Registry& registry, sf::Event& event) override
     {
-        registry.view<Input>().each(
-            [&](Input& input)
-            {
-                if (!input.active)
-                    return;
+        registry.view<Input>().each([&](Input& input) {
+            if (!input.active)
+                return;
 
-                const auto& keyEvent = event.getIf<sf::Event::KeyPressed>();
+            const auto& keyEvent = event.getIf<sf::Event::KeyPressed>();
 
-                if (keyEvent->code == sf::Keyboard::Key::Backspace && !input.value.empty())
-                    input.value.pop_back();
-                else if (keyEvent->code == sf::Keyboard::Key::Enter)
-                    input.active = false;
-                else if (keyEvent->code == sf::Keyboard::Key::Escape)
-                {
-                    input.active = false;
-                    input.value.clear();
-                }
-                else if (input.value.length() == input.maxLength)
-                    return;
-                else
-                    input.value += keyCodeToString(keyEvent->code);
-            });
+            if (keyEvent->code == sf::Keyboard::Key::Backspace && !input.value.empty())
+                input.value.pop_back();
+            else if (keyEvent->code == sf::Keyboard::Key::Enter)
+                input.active = false;
+            else if (keyEvent->code == sf::Keyboard::Key::Escape) {
+                input.active = false;
+                input.value.clear();
+            } else if (input.value.length() == input.maxLength)
+                return;
+            else
+                input.value += KeyCodeToString(keyEvent->code);
+        });
     }
 };
 

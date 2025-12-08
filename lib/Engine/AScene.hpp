@@ -10,7 +10,8 @@
 
 #include <ECS/Registry.hpp>
 #include <Engine/Modules/ASceneModule.hpp>
-#include <Engine/Systems/AUpdateSystem.hpp>
+#include <PremadeSystems/Update/AUpdateSystem.hpp>
+#include <PremadeSystems/Update/TransformSystem.hpp>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -146,10 +147,12 @@ namespace engine {
                     system->execute(registry, deltaTime);
                 }
             }
+            _transformSystem.execute(registry, deltaTime);
         }
 
       private:
         std::vector<std::shared_ptr<ASceneModule>> _modules;
+        TransformSystem _transformSystem;
         const std::string _name;
     };
 
